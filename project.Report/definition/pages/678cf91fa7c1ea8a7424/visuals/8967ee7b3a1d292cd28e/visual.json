@@ -1,0 +1,183 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "8967ee7b3a1d292cd28e",
+  "position": {
+    "x": 972,
+    "y": 572,
+    "z": 7000,
+    "height": 400,
+    "width": 916,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Genre"
+                    }
+                  },
+                  "Property": "track_genre"
+                }
+              },
+              "queryRef": "Dim_Genre.track_genre",
+              "nativeQueryRef": "track_genre"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures_"
+                    }
+                  },
+                  "Property": "Total Tracks"
+                }
+              },
+              "queryRef": "Measures_.Total Tracks",
+              "nativeQueryRef": "Total Tracks"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures_"
+                    }
+                  },
+                  "Property": "Avg Popularity"
+                }
+              },
+              "queryRef": "Measures_.Avg Popularity",
+              "nativeQueryRef": "Avg Popularity"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures_"
+                    }
+                  },
+                  "Property": "Genre Rank by Popularity"
+                }
+              },
+              "queryRef": "Measures_.Genre Rank by Popularity",
+              "nativeQueryRef": "Genre Rank by Popularity"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures_"
+                    }
+                  },
+                  "Property": "Popularity vs Overall"
+                }
+              },
+              "queryRef": "Measures_.Popularity vs Overall",
+              "nativeQueryRef": "Popularity vs Overall"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "7a320be98343d6a2d97d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Genre"
+              }
+            },
+            "Property": "track_genre"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "8c115dc9d505966c5aff",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Measures_"
+              }
+            },
+            "Property": "Total Tracks"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "f1a4123d61c322b4b08e",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Measures_"
+              }
+            },
+            "Property": "Avg Popularity"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "65d955e9e5ff09a7a7f3",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Measures_"
+              }
+            },
+            "Property": "Genre Rank by Popularity"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "56e087d622287ac56860",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Measures_"
+              }
+            },
+            "Property": "Popularity vs Overall"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

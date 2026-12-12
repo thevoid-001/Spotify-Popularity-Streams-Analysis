@@ -1,0 +1,69 @@
+table Dim_Date
+	lineageTag: 66748cc6-cec1-4ac6-a507-a6b1db84ccce
+
+	column Date
+		formatString: General Date
+		lineageTag: e6d0c836-2c66-4ce0-a9fd-8f1031ed2f2b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: aa8baed5-61e8-4b0e-bc9e-79370bda4ed8
+			defaultHierarchy: LocalDateTable_9f454869-8f62-4792-bbe4-1588aaab3edb.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 2850d56a-2f80-4fb5-be44-930283d24f53
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month No'
+		formatString: 0
+		lineageTag: e72a8cdd-aa73-45d2-8c38-09035150450a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 25f29103-6285-4f7b-aecf-a559bed237bd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year-Month
+		lineageTag: 00d48131-e702-49b7-9e1e-9d410c1790a2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year-Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS(
+				    CALENDAR(
+				        DATE(YEAR(MIN(App_Data[Release Date])), 1, 1),
+				        DATE(YEAR(MAX(App_Data[Release Date])), 12, 31)
+				    ),
+				    "Year", YEAR([Date]),
+				    "Month No", MONTH([Date]),
+				    "Month", FORMAT([Date], "MMM"),
+				    "Year-Month", FORMAT([Date], "yyyy-MM")
+				)
+
+	annotation PBI_Id = f19ca2df282740f78f135646967db335
+

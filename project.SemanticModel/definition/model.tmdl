@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dataset","Dim_Track_Source","Dim_Album_Source","Dim_Genre","Bridge_Track_Artist","Dim_artist_Source","Fact Table","Most Streamed Spotify Songs 2024","Merge artist","Merge album","Dim_artist","Dim_Album","Merge_track","Dim_Track","new_bridge","App_Data"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Dim_Genre
+ref table 'Fact Table'
+ref table Dim_artist
+ref table Dim_Album
+ref table Dim_Track
+ref table new_bridge
+ref table App_Data
+ref table DateTableTemplate_b60cff76-02db-4478-bcdb-67ca379bf7c7
+ref table Measures_
+ref table Dim_Date
+ref table LocalDateTable_9f454869-8f62-4792-bbe4-1588aaab3edb
+
+ref cultureInfo en-US
+

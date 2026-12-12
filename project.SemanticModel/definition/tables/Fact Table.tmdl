@@ -1,0 +1,226 @@
+table 'Fact Table'
+	lineageTag: 94367c3b-9298-49cc-86b2-6c8c4f12a2a7
+
+	column track_id
+		dataType: string
+		lineageTag: 21cf4bd5-f839-4ad6-b851-a0f88bb61056
+		summarizeBy: none
+		sourceColumn: track_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column popularity
+		dataType: int64
+		formatString: 0
+		lineageTag: 06b565f3-de7e-4164-9555-2418a9974f5d
+		summarizeBy: sum
+		sourceColumn: popularity
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_minutes
+		dataType: double
+		lineageTag: ac2122ea-1ddf-4eef-bbc2-6e38ec0de5a5
+		summarizeBy: sum
+		sourceColumn: duration_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column explicit
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 53325771-a07c-4a6b-8c72-6a20b9918af0
+		summarizeBy: none
+		sourceColumn: explicit
+
+		annotation SummarizationSetBy = Automatic
+
+	column danceability
+		dataType: double
+		lineageTag: 8374d3d3-2818-4e56-978c-3332853c78fd
+		summarizeBy: sum
+		sourceColumn: danceability
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column energy
+		dataType: double
+		lineageTag: 04f2441e-b14f-4228-a9fd-876a9e7d0063
+		summarizeBy: sum
+		sourceColumn: energy
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f353576-3adb-4618-843c-664e62e3d080
+		summarizeBy: sum
+		sourceColumn: key
+
+		annotation SummarizationSetBy = Automatic
+
+	column loudness
+		dataType: double
+		lineageTag: 218ae616-94d0-4f2e-bd3a-479a6635cb84
+		summarizeBy: sum
+		sourceColumn: loudness
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mode
+		dataType: int64
+		formatString: 0
+		lineageTag: 35373bc4-32a6-4de5-922b-2f5456e56048
+		summarizeBy: sum
+		sourceColumn: mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column speechiness
+		dataType: double
+		lineageTag: 1a887526-cf0e-41a1-9f7b-c0047624c4e6
+		summarizeBy: sum
+		sourceColumn: speechiness
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column acousticness
+		dataType: double
+		lineageTag: 35264365-797b-4540-aea1-500ebb9b96a3
+		summarizeBy: sum
+		sourceColumn: acousticness
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column instrumentalness
+		dataType: double
+		lineageTag: 919c7e57-c869-4cfc-8a3b-6ad9f7f134a4
+		summarizeBy: sum
+		sourceColumn: instrumentalness
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column liveness
+		dataType: double
+		lineageTag: 45e17d01-f609-4af9-80e7-6a9a130f2c33
+		summarizeBy: sum
+		sourceColumn: liveness
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valence
+		dataType: double
+		lineageTag: 5c3c0999-ab6b-4499-be79-f3cadc3b1e43
+		summarizeBy: sum
+		sourceColumn: valence
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tempo
+		dataType: double
+		lineageTag: 1c72f43b-aba1-4405-87a9-6aee41eb90db
+		summarizeBy: sum
+		sourceColumn: tempo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column time_signature
+		dataType: int64
+		formatString: 0
+		lineageTag: 79e5b8b0-c3ea-4f04-a6c0-856041ff94f8
+		summarizeBy: sum
+		sourceColumn: time_signature
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Explicit Label' = ```
+			IF(UPPER('Fact Table'[explicit] & "") IN {"TRUE","1"}, "Explicit", "Clean")
+			
+			```
+		lineageTag: be02aece-afa9-421a-bc0e-27c9a51aaa49
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Danceability Bin' = ```
+			FLOOR('Fact Table'[danceability], 0.1)
+			
+			```
+		lineageTag: 9b835c8f-0ba1-4b9d-933c-a1d38e241106
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Energy Bin' = ```
+			FLOOR('Fact Table'[energy], 0.1)
+			
+			```
+		lineageTag: dfb62d96-7bb3-4b14-89c6-5669b861ec1a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Valence Bin' = FLOOR('Fact Table'[valence], 0.1)
+		lineageTag: 59d3d30d-69b4-4f2b-9464-c64f5a0a6a76
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Acousticness Bin' = FLOOR('Fact Table'[acousticness], 0.1)
+		lineageTag: 9928eece-a322-4cb5-b817-cb432d1f2e6a
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Tempo Bin' = MIN(FLOOR('Fact Table'[tempo], 20), 220)
+		formatString: 0
+		lineageTag: cba78803-7ce5-4d4d-bd74-f5b687b501a2
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Fact Table' = m
+		mode: import
+		source =
+				let
+				    Source = dataset,
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"artists", "album_name", "track_name", "track_genre"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns", {"track_id"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

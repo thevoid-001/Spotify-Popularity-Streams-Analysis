@@ -1,0 +1,33 @@
+table Dim_artist
+	lineageTag: ab3bfb04-5400-4f19-8276-f32fc87fdc9e
+
+	column artists
+		dataType: string
+		lineageTag: c55e6d0a-c2e3-4abe-888b-18f318f4860e
+		summarizeBy: none
+		sourceColumn: artists
+
+		annotation SummarizationSetBy = Automatic
+
+	column artisi_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c787fa72-15d6-456e-8537-808e7e2724fb
+		summarizeBy: none
+		sourceColumn: artisi_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_artist = m
+		mode: import
+		source =
+				let
+				    Source = Dim_artist_Source,
+				    #"Appended Query" = Table.Combine({Source, #"Merge artist"})
+				in
+				    #"Appended Query"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

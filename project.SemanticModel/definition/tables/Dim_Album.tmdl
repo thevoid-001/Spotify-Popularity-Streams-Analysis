@@ -1,0 +1,33 @@
+table Dim_Album
+	lineageTag: e7832a9e-b879-4d90-88f1-be45a7afa60d
+
+	column album_name
+		dataType: string
+		lineageTag: 36ea4e13-f0e8-4217-b0c5-2a1094f59545
+		summarizeBy: none
+		sourceColumn: album_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column album_id
+		dataType: int64
+		formatString: 0
+		lineageTag: cc33fd59-2cbd-4ac3-a226-6a232e69c506
+		summarizeBy: none
+		sourceColumn: album_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Album = m
+		mode: import
+		source =
+				let
+				    Source = Dim_Album_Source,
+				    #"Appended Query" = Table.Combine({Source, #"Merge album"})
+				in
+				    #"Appended Query"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,35 @@
+table Dim_Genre
+	lineageTag: 52d22b2b-ce5f-48f8-9bf4-9c0165b4f539
+
+	column track_genre
+		dataType: string
+		lineageTag: 2249d793-0f8a-42cc-9664-49d899527481
+		summarizeBy: none
+		sourceColumn: track_genre
+
+		annotation SummarizationSetBy = Automatic
+
+	column genre_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d85bb9f-81a7-42e3-b4a4-ffe68f64eb79
+		summarizeBy: none
+		sourceColumn: genre_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Genre = m
+		mode: import
+		source =
+				let
+				    Source = dataset,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"track_genre"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "genre_id", 1, 1, Int64.Type)
+				in
+				    #"Added Index"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

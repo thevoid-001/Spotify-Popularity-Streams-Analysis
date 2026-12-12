@@ -1,0 +1,251 @@
+table Measures_
+	lineageTag: eededf1d-c60c-4228-9bdd-99127b83fd12
+
+	measure 'Total Tracks' = DISTINCTCOUNT(Dim_Track[track_id])
+		formatString: 0
+		lineageTag: ffbb51b7-b2b2-4f70-8c32-f05f3352450f
+
+	measure 'Total Artists' = DISTINCTCOUNT(Dim_artist[artisi_id])
+		formatString: 0
+		lineageTag: cee84edd-a8c1-4f4b-94af-33ded362b822
+
+	measure 'Avg Popularity' = AVERAGE('Fact Table'[popularity])
+		lineageTag: 6465cde7-1ae6-4b00-8c02-2893114068de
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Streams' = SUM(App_Data[Spotify Streams])
+		formatString: 0
+		lineageTag: e5e3d7b3-e988-48d2-88c8-12de7932739e
+
+	measure 'Matched Songs' = DISTINCTCOUNT(App_Data[track_id])
+		formatString: 0
+		lineageTag: 5e67db36-26b9-4c30-be31-48f8a5446acf
+
+	measure 'Streams Dataset Songs' = COUNTROWS(ALL(App_Data))
+		formatString: 0
+		lineageTag: cc5fe13b-dc1a-4df9-9608-fde2b1dfc242
+
+	measure 'Match Rate %' = DIVIDE(CALCULATE([Matched Songs], ALL(App_Data)), [Streams Dataset Songs])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f6ff8fd4-e677-4570-8288-da770f0f89ae
+
+	measure 'Avg Streams per Song' = DIVIDE([Total Streams], [Matched Songs])
+		lineageTag: 89b85b60-cfe8-47ae-aa5a-100ea077b4b2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cumulative Streams' = CALCULATE([Total Streams], FILTER(ALL(Dim_Date), Dim_Date[Date] <= MAX(Dim_Date[Date])))
+		formatString: 0
+		lineageTag: 60d0c740-8157-4542-af3c-db03c1ce0681
+
+	measure 'Streams YoY %' =
+			
+			VAR py = CALCULATE([Total Streams], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+			RETURN DIVIDE([Total Streams] - py, py)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 33638fe7-55e7-4389-b89f-415f47c03b41
+
+	measure 'Genre Rank by Popularity' = RANKX(ALLSELECTED(Dim_Genre[track_genre]), [Avg Popularity], , DESC, DENSE)
+		formatString: 0
+		lineageTag: 344b7c8f-d269-45f4-9267-77f21cd66f1e
+
+	measure 'Popularity vs Overall' = [Avg Popularity] - CALCULATE([Avg Popularity], ALL(Dim_Genre))
+		lineageTag: 6d451af5-e112-45ee-928c-d3a4725b8ddb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Danceability' = AVERAGE('Fact Table'[danceability])
+		lineageTag: f1b7c3f9-4873-4449-be6b-0ace5a02676e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Energy' = AVERAGE('Fact Table'[energy])
+		lineageTag: c24b9db0-3c45-4867-8180-0db643f4e311
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Valence' = AVERAGE('Fact Table'[valence])
+		lineageTag: 43889cb1-ef9f-4373-8bb0-41e9ab82c680
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Tempo' = AVERAGE('Fact Table'[tempo])
+		lineageTag: 634c48bb-0bc2-4363-966b-a9690f858a18
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Acousticness' = AVERAGE('Fact Table'[acousticness])
+		lineageTag: 85f8bf77-cd28-47ab-9bad-ef1e3a7d3c21
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Corr Danceability' =
+			
+			VAR T = FILTER('Fact Table', NOT ISBLANK('Fact Table'[danceability]) && NOT ISBLANK('Fact Table'[popularity]))
+			VAR N = COUNTROWS(T)
+			VAR SX = SUMX(T, 'Fact Table'[danceability])
+			VAR SY = SUMX(T, 'Fact Table'[popularity])
+			VAR SXY = SUMX(T, 'Fact Table'[danceability] * 'Fact Table'[popularity])
+			VAR SXX = SUMX(T, 'Fact Table'[danceability] ^ 2)
+			VAR SYY = SUMX(T, 'Fact Table'[popularity] ^ 2)
+			RETURN DIVIDE(N * SXY - SX * SY, SQRT((N * SXX - SX ^ 2) * (N * SYY - SY ^ 2)))
+		lineageTag: aa2eaaec-ed4d-48d3-875e-948ef833f726
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Artist Rank by Streams' = RANKX(ALLSELECTED(Dim_artist[artists]), [Total Streams], , DESC, DENSE)
+		formatString: 0
+		lineageTag: 6c709d65-05e8-40e4-a9d4-b78979a48d7b
+
+	measure 'Artist Hit Tracks' = CALCULATE([Total Tracks], 'Fact Table'[popularity] >= 80)
+		formatString: 0
+		lineageTag: 4f5d1f8f-ebbf-43fb-aed6-7d696eb8a083
+
+	measure 'Top 10 Artists Stream Share %' =
+			
+			VAR top10 = TOPN(10, ALL(Dim_artist[artists]), [Total Streams], DESC)
+			RETURN DIVIDE(SUMX(top10, [Total Streams]), CALCULATE([Total Streams], ALL(Dim_artist)))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5afc03a6-7802-4d5b-aad4-e9d02b64e728
+
+	measure 'Avg Pop Explicit' = ```
+			CALCULATE([Avg Popularity], 'Fact Table'[Explicit Label] = "Explicit")
+			
+			```
+		lineageTag: 0d3bee50-4cc9-4e2f-9ee3-644054ad271d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Pop Clean' = ```
+			CALCULATE([Avg Popularity], 'Fact Table'[Explicit Label] = "Clean")
+			
+			```
+		lineageTag: 817c4037-76da-451c-ac2c-5bda5573e9ba
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Explicit Gap' = ```
+			[Avg Pop Explicit] - [Avg Pop Clean]
+			
+			```
+		lineageTag: 19170e48-54a1-4ff1-bf50-a41f88510593
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Pop Featured' = ```
+			CALCULATE([Avg Popularity], Dim_Track[Track Type] = "Featured")
+			
+			```
+		lineageTag: b988bec8-3e92-44f1-9bb2-33898a0d8f97
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Pop Solo' = ```
+			CALCULATE([Avg Popularity], Dim_Track[Track Type] = "Solo")
+			
+			```
+		lineageTag: 7348ce18-c13f-465f-af19-8cb098812089
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Streams Featured' = ```
+			CALCULATE([Avg Streams per Song], Dim_Track[Track Type] = "Featured")
+			
+			```
+		lineageTag: bba0f4dc-691c-46d3-92f8-adc58b7ccf7f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Streams Solo' = ```
+			CALCULATE([Avg Streams per Song], Dim_Track[Track Type] = "Solo")
+			
+			```
+		lineageTag: b379f8b4-a5e7-4398-af20-be33b3afa061
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Featured Streams Gap %' = ```
+			DIVIDE([Avg Streams Featured], [Avg Streams Solo]) - 1
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 47809254-fdb2-4292-ab95-b3fc58d5648c
+
+	measure 'Top100 Avg Popularity' = ```
+			CALCULATE([Avg Popularity], Dim_Track[Is Top 100] = "Top 100")
+			
+			```
+		lineageTag: 9084a614-b0b7-4c6e-b504-f2eb7bcb76a4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Other Avg Popularity' = CALCULATE([Avg Popularity], Dim_Track[Is Top 100] = "Other")
+		lineageTag: b90dba1f-8d1b-4f95-af1b-55f1edaa1e80
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Title Genre' =
+			
+			VAR t = TOPN(1, ALLSELECTED(Dim_Genre[track_genre]), [Avg Popularity], DESC)
+			RETURN MAXX(t, Dim_Genre[track_genre]) & " is the most popular genre (avg " & FORMAT(MAXX(t, [Avg Popularity]), "0.0") & ")"
+		lineageTag: e7ead56a-c470-44d2-b33a-928f87198efc
+
+	measure 'Title Explicit' = IF([Explicit Gap] >= 0, "Explicit songs are more popular", "Clean songs are more popular") & " by " & FORMAT(ABS([Explicit Gap]), "0.0") & " points"
+		lineageTag: b05da44c-e294-4879-96bd-fad3a7b3235b
+
+	measure 'Title Featured' = ```
+			"Featured songs get " & FORMAT(ABS([Featured Streams Gap %]), "0%") & IF([Featured Streams Gap %] >= 0, " more", " fewer") & " streams per song than solo songs"
+			
+			```
+		lineageTag: 9a32add2-9343-476b-bcb7-77472a0acb5e
+
+	measure 'Title Top100' = "Top-100 songs average " & FORMAT([Top100 Avg Popularity], "0.0") & " popularity vs " & FORMAT([Other Avg Popularity], "0.0") & " for other songs"
+		lineageTag: 1b568691-b88e-4848-896f-035feeaf40c2
+
+	measure 'Title Match' = FORMAT([Matched Songs], "#,0") & " of " & FORMAT([Streams Dataset Songs], "#,0") & " streamed songs matched the tracks dataset (" & FORMAT([Match Rate %], "0.0%") & ")"
+		lineageTag: 6cdd6a8b-3b33-40d5-86e2-bfde33467a0d
+
+	measure 'Avg Spotify Popularity' = AVERAGE(App_Data[Spotify Popularity])
+		lineageTag: cbbeed06-31e0-4970-894e-9c6079dc8895
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total TikTok Views' = SUM(App_Data[TikTok Views])
+		formatString: 0
+		lineageTag: 569c9ba7-f519-4b14-95c6-fb3685218816
+
+	measure 'Avg Duration' = AVERAGE('Fact Table'[duration_minutes])
+		lineageTag: 35fd3f5f-7cc5-40a4-af53-a8609903b5e1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Artist Cumulative Streams %' =
+			
+			VAR cur = [Total Streams]
+			VAR running =
+			    SUMX(
+			        FILTER(ALL(Dim_artist[artists]), [Total Streams] >= cur),
+			        [Total Streams]
+			    )
+			RETURN DIVIDE(running, CALCULATE([Total Streams], ALL(Dim_artist)))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3408dd28-b4a5-47fc-9e8b-4b04b4e995b1
+
+	column Column
+		formatString: 0
+		lineageTag: 13478950-1f63-49ae-be55-0ba243afd016
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Measures_ = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 0888b777685d4bf7bc930c0ce17c5e19
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

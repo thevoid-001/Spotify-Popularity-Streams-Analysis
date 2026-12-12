@@ -1,0 +1,36 @@
+relationship AutoDetected_4ee930ed-f4cf-4493-bcd8-965bb7b2a634
+	fromColumn: Dim_Track.genre_id
+	toColumn: Dim_Genre.genre_id
+
+relationship AutoDetected_6b0cf27a-8437-4c3d-ad12-10a54c206fba
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'Fact Table'.track_id
+	toColumn: Dim_Track.track_id
+
+relationship AutoDetected_063c9044-1bf9-457e-944e-a367829adf72
+	crossFilteringBehavior: bothDirections
+	fromColumn: new_bridge.track_id
+	toColumn: Dim_Track.track_id
+
+relationship AutoDetected_53335ee0-b988-4330-ab90-2f8a606449d3
+	fromColumn: App_Data.track_id
+	toColumn: Dim_Track.track_id
+
+relationship AutoDetected_79f9ea20-3f48-4716-b3e6-71f000f89d27
+	fromColumn: new_bridge.artisi_id
+	toColumn: Dim_artist.artisi_id
+
+relationship AutoDetected_5d542c45-483d-494b-b1aa-78d0717028f3
+	fromColumn: Dim_Track.album_id
+	toColumn: Dim_Album.album_id
+
+relationship aa8baed5-61e8-4b0e-bc9e-79370bda4ed8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Date.Date
+	toColumn: LocalDateTable_9f454869-8f62-4792-bbe4-1588aaab3edb.Date
+
+relationship 6d1c0623-e6dc-99c3-e188-7692c60388d1
+	fromColumn: App_Data.'Release Date'
+	toColumn: Dim_Date.Date
+

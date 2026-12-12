@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 601.69275248406439,
+            "y": 283.54883299999932
+          },
+          "nodeIndex": "Dim_Track",
+          "nodeLineageTag": "72de41b3-3150-4c61-8026-82255ae56aac",
+          "size": {
+            "height": 175.99073000000021,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 708.11512999999877
+          },
+          "nodeIndex": "Dim_Album",
+          "nodeLineageTag": "e7832a9e-b879-4d90-88f1-be45a7afa60d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1197.9715279999971,
+            "y": 712.16752199999837
+          },
+          "nodeIndex": "Dim_artist",
+          "nodeLineageTag": "ab3bfb04-5400-4f19-8276-f32fc87fdc9e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 274.59195499999942
+          },
+          "nodeIndex": "Dim_Genre",
+          "nodeLineageTag": "52d22b2b-ce5f-48f8-9bf4-9c0165b4f539",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 604.10230099999865,
+            "y": 651.93444799999861
+          },
+          "nodeIndex": "Fact Table",
+          "nodeLineageTag": "94367c3b-9298-49cc-86b2-6c8c4f12a2a7",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1311.901671999997,
+            "y": 0
+          },
+          "nodeIndex": "App_Data",
+          "nodeLineageTag": "c5c36008-a0e2-40ce-89e0-f280ae021944",
+          "size": {
+            "height": 647.2259559999992,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1039.6315044840608,
+            "y": 480.09303099999903
+          },
+          "nodeIndex": "new_bridge",
+          "nodeLineageTag": "556d9210-78d8-4e2b-8ac5-2cee3e3e2e0c",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Measures_",
+          "nodeLineageTag": "eededf1d-c60c-4228-9bdd-99127b83fd12",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 636.77853207036594,
+            "y": 5.7109750000001327
+          },
+          "nodeIndex": "Dim_Date",
+          "nodeLineageTag": "66748cc6-cec1-4ac6-a507-a6b1db84ccce",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 56.447393005377869,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

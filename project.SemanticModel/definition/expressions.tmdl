@@ -1,0 +1,183 @@
+expression dataset =
+		let
+		    Source = Csv.Document(File.Contents("D:\Lab\Project Visualization\viz\dataset.csv"),[Delimiter=",", Columns=21, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"", Int64.Type}, {"track_id", type text}, {"artists", type text}, {"album_name", type text}, {"track_name", type text}, {"popularity", Int64.Type}, {"duration_ms", Int64.Type}, {"explicit", type logical}, {"danceability", type number}, {"energy", type number}, {"key", Int64.Type}, {"loudness", type number}, {"mode", Int64.Type}, {"speechiness", type number}, {"acousticness", type number}, {"instrumentalness", type number}, {"liveness", type number}, {"valence", type number}, {"tempo", type number}, {"time_signature", Int64.Type}, {"track_genre", type text}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{""}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Columns",{{"track_id", type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Changed Type1",{{"track_id", Text.Trim, type text}, {"artists", Text.Trim, type text}, {"album_name", Text.Trim, type text}, {"track_name", Text.Trim, type text}, {"track_genre", Text.Trim, type text}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Trimmed Text", each [artists] <> null and [artists] <> ""),
+		    #"Cleaned Text" = Table.TransformColumns(#"Filtered Rows",{{"album_name", Text.Clean, type text}, {"artists", Text.Clean, type text}, {"track_id", Text.Clean, type text}, {"track_name", Text.Clean, type text}}),
+		    #"Split Column by Delimiter" = Table.ExpandListColumn(Table.TransformColumns(#"Cleaned Text", {{"artists", Splitter.SplitTextByDelimiter(";", QuoteStyle.Csv), let itemType = (type nullable text) meta [Serialized.Text = true] in type {itemType}}}), "artists"),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"artists", type text}}),
+		    #"Divided Column" = Table.TransformColumns(#"Changed Type2", {{"duration_ms", each _ / 60000, type number}}),
+		    #"Rounded Off" = Table.TransformColumns(#"Divided Column",{{"duration_ms", each Number.Round(_, 2), type number}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Rounded Off",{{"duration_ms", "duration_minutes"}}),
+		    #"Rounded Off1" = Table.TransformColumns(#"Renamed Columns",{{"tempo", each Number.Round(_, 2), type number}}),
+		    #"Removed Duplicates" = Table.Distinct(#"Rounded Off1"),
+		    #"Lowercased Text" = Table.TransformColumns(#"Removed Duplicates",{{"track_genre", Text.Lower, type text}, {"track_id", Text.Lower, type text}, {"artists", Text.Lower, type text}, {"album_name", Text.Lower, type text}, {"track_name", Text.Lower, type text}}),
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Lowercased Text",{{"artists", Text.Proper, type text}, {"album_name", Text.Proper, type text}, {"track_name", Text.Proper, type text}, {"track_genre", Text.Proper, type text}}),
+		    #"Removed Duplicates1" = Table.Distinct(#"Capitalized Each Word", {"artists", "album_name", "track_name", "popularity", "duration_minutes", "explicit", "danceability", "energy", "key", "loudness", "mode", "speechiness", "acousticness", "instrumentalness", "liveness", "valence", "tempo", "time_signature", "track_genre"})
+		in
+		    #"Removed Duplicates1"
+	lineageTag: 6c8f7545-2a58-4680-9148-dfaec4d48a97
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Merge artist' =
+		let
+		    Source = #"Most Streamed Spotify Songs 2024",
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([artisi_id] = null)),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"Artist", "artisi_id"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"Artist"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Removed Duplicates",{"artisi_id"}),
+		    #"Added Index" = Table.AddIndexColumn(#"Removed Columns", "artisi_id",29812, 1, Int64.Type),
+		    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Artist", "artists"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: b09ae8f5-8fae-40d1-84d8-ccba7edc3d51
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Merge album' =
+		let
+		    Source = #"Most Streamed Spotify Songs 2024",
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Album Name", "album_id"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"Album Name"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Duplicates", each ([album_id] = null)),
+		    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"album_id"}),
+		    #"Added Index" = Table.AddIndexColumn(#"Removed Columns", "album_id", 46156, 1, Int64.Type),
+		    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Album Name", "album_name"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 056224a7-420d-41ac-835b-989cf58ba70c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Merge_track =
+		let
+		    Source = #"Most Streamed Spotify Songs 2024",
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Track", "Album Name", "Dim_Track.track_id"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([Dim_Track.track_id] = null)),
+		    #"Removed Duplicates" = Table.Distinct(#"Filtered Rows", {"Track"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Removed Duplicates",{"Dim_Track.track_id"}),
+		    #"Added Index" = Table.AddIndexColumn(#"Removed Columns", "track_id",89742 , 1, Int64.Type),
+		    #"Merged Queries" = Table.NestedJoin(#"Added Index", {"Album Name"}, #"Merge album", {"album_name"}, "Merge album", JoinKind.LeftOuter),
+		    #"Expanded Merge album" = Table.ExpandTableColumn(#"Merged Queries", "Merge album", {"album_id"}, {"album_id"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Expanded Merge album",{{"Track", "track_name"}}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"track_id", type text}}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Changed Type",{"Album Name"}),
+		    #"Merged Queries1" = Table.NestedJoin(#"Removed Columns1", {"track_name"}, #"Most Streamed Spotify Songs 2024", {"Track"}, "Most Streamed Spotify Songs 2024", JoinKind.LeftOuter),
+		    #"Expanded Most Streamed Spotify Songs 2024" = Table.ExpandTableColumn(#"Merged Queries1", "Most Streamed Spotify Songs 2024", {"Artist"}, {"Artist"}),
+		    #"Removed Duplicates1" = Table.Distinct(#"Expanded Most Streamed Spotify Songs 2024", {"track_name"})
+		in
+		    #"Removed Duplicates1"
+	lineageTag: eab1ae7b-e94c-42c1-bb79-9088a60843e9
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Dim_Track_Source =
+		let
+		    Source = dataset,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"track_id", "track_name", "album_name", "track_genre"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"track_id"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Removed Duplicates", {"track_genre"}, Dim_Genre, {"track_genre"}, "Dim_Genre", JoinKind.LeftOuter),
+		    #"Expanded Dim_Genre" = Table.ExpandTableColumn(#"Merged Queries", "Dim_Genre", {"genre_id"}, {"genre_id"}),
+		    #"Merged Queries1" = Table.NestedJoin(#"Expanded Dim_Genre", {"album_name"}, Dim_Album_Source, {"album_name"}, "Dim_Album", JoinKind.LeftOuter),
+		    #"Expanded Dim_Album" = Table.ExpandTableColumn(#"Merged Queries1", "Dim_Album", {"album_id"}, {"album_id"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Expanded Dim_Album",{"album_name", "track_genre"})
+		in
+		    #"Removed Columns"
+	lineageTag: a0cb7397-776b-4f30-b1ba-89b9d9b401a4
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Dim_Album_Source =
+		let
+		    Source = dataset,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"album_name"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "album_id", 1, 1, Int64.Type)
+		in
+		    #"Added Index"
+	lineageTag: 19eda3ac-dce0-4ab8-ab21-763b3cbd7b69
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Dim_artist_Source =
+		let
+		    Source = dataset,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"artists"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "artisi_id", 1, 1, Int64.Type)
+		in
+		    #"Added Index"
+	lineageTag: 09658ba6-cc81-460c-8156-8079663799df
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Most Streamed Spotify Songs 2024' =
+		let
+		    Source = Csv.Document(File.Contents("D:\Lab\Project Visualization\viz\Most Streamed Spotify Songs 2024.csv"),[Delimiter=",", Columns=29, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Track", type text}, {"Album Name", type text}, {"Artist", type text}, {"Release Date", type date}, {"ISRC", type text}, {"All Time Rank", Int64.Type}, {"Track Score", type number}, {"Spotify Streams", Int64.Type}, {"Spotify Playlist Count", Int64.Type}, {"Spotify Playlist Reach", Int64.Type}, {"Spotify Popularity", Int64.Type}, {"YouTube Views", Int64.Type}, {"YouTube Likes", Int64.Type}, {"TikTok Posts", Int64.Type}, {"TikTok Likes", Int64.Type}, {"TikTok Views", Int64.Type}, {"YouTube Playlist Reach", Int64.Type}, {"Apple Music Playlist Count", Int64.Type}, {"AirPlay Spins", Int64.Type}, {"SiriusXM Spins", Int64.Type}, {"Deezer Playlist Count", Int64.Type}, {"Deezer Playlist Reach", Int64.Type}, {"Amazon Playlist Count", Int64.Type}, {"Pandora Streams", Int64.Type}, {"Pandora Track Stations", Int64.Type}, {"Soundcloud Streams", Int64.Type}, {"Shazam Counts", Int64.Type}, {"TIDAL Popularity", type text}, {"Explicit Track", Int64.Type}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"TIDAL Popularity", "Soundcloud Streams", "SiriusXM Spins"}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Columns",{{"Release Date", type date}}),
+		    #"Removed Duplicates" = Table.Distinct(#"Changed Type1"),
+		    #"Trimmed Text" = Table.TransformColumns(#"Removed Duplicates",{{"Track", Text.Trim, type text}, {"Album Name", Text.Trim, type text}, {"Artist", Text.Trim, type text}, {"ISRC", Text.Trim, type text}}),
+		    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"Track", Text.Clean, type text}, {"Album Name", Text.Clean, type text}, {"Artist", Text.Clean, type text}, {"ISRC", Text.Clean, type text}}),
+		    #"Replaced Value" = Table.ReplaceValue(#"Cleaned Text","",null,Replacer.ReplaceValue,{"Artist"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Replaced Value", each ([Album Name] <> "ýýýýýýýýý ýýýýýý ýýýýýýýýýýýý" and [Album Name] <> "ýýýýýýýýýý ýýýýýýýýýýýý" and [Album Name] <> "ýýýýýýýýýýýý" and [Album Name] <> "ýýýýýýýýýýýýýýý 3ýýýýýý ýýýýýýýýýýýýýýý" and [Album Name] <> "ýýýýýýýýýýýýýýýýýýýýý" and [Album Name] <> "ýýýýýýýýýýýýýýýýýýýýý - ýýýýýýýýýýýýýýýýýý -" and [Album Name] <> "ýýýýýýýýýýýýýýýýýýýýýýýýýýý ýýýýýýýýýýýýýýýýýýýýýýýýýýý") and ([Artist] <> null and [Artist] <> "ýýýýýýýýýý")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"TikTok Posts", "ISRC"}),
+		    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns1", each ([Spotify Playlist Count] <> null) and ([Spotify Streams] <> null)),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Filtered Rows1",{{"Spotify Popularity", Int64.Type}}),
+		    #"Filtered Rows2" = Table.SelectRows(#"Changed Type2", each [Spotify Playlist Reach] <> null and [Spotify Playlist Reach] <> ""),
+		    #"Removed Columns2" = Table.RemoveColumns(#"Filtered Rows2",{"Pandora Track Stations"}),
+		    #"Replaced Value1" = Table.ReplaceValue(#"Removed Columns2",null,0,Replacer.ReplaceValue,{"Spotify Popularity", "YouTube Views", "YouTube Likes", "TikTok Likes", "TikTok Views", "YouTube Playlist Reach", "Apple Music Playlist Count", "AirPlay Spins", "Deezer Playlist Count", "Deezer Playlist Reach", "Amazon Playlist Count", "Pandora Streams", "Shazam Counts"}),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Replaced Value1",{{"Spotify Popularity", Int64.Type}, {"YouTube Views", Int64.Type}, {"YouTube Likes", Int64.Type}, {"TikTok Likes", Int64.Type}, {"TikTok Views", Int64.Type}, {"YouTube Playlist Reach", Int64.Type}, {"Apple Music Playlist Count", Int64.Type}, {"Amazon Playlist Count", Int64.Type}, {"Deezer Playlist Reach", Int64.Type}, {"Deezer Playlist Count", Int64.Type}, {"AirPlay Spins", Int64.Type}, {"Pandora Streams", Int64.Type}, {"Shazam Counts", Int64.Type}}),
+		    #"Merged Queries" = Table.NestedJoin(#"Changed Type3", {"Track"}, Dim_Track_Source, {"track_name"}, "Dim_Track", JoinKind.LeftOuter),
+		    #"Expanded Dim_Track" = Table.ExpandTableColumn(#"Merged Queries", "Dim_Track", {"track_id"}, {"Dim_Track.track_id"}),
+		    #"Merged Queries1" = Table.NestedJoin(#"Expanded Dim_Track", {"Artist"}, Dim_artist_Source, {"artists"}, "Dim_artist", JoinKind.LeftOuter),
+		    #"Expanded Dim_artist" = Table.ExpandTableColumn(#"Merged Queries1", "Dim_artist", {"artisi_id"}, {"artisi_id"}),
+		    #"Merged Queries2" = Table.NestedJoin(#"Expanded Dim_artist", {"Album Name"}, Dim_Album_Source, {"album_name"}, "Dim_Album", JoinKind.LeftOuter),
+		    #"Expanded Dim_Album" = Table.ExpandTableColumn(#"Merged Queries2", "Dim_Album", {"album_id"}, {"album_id"}),
+		    #"Removed Duplicates1" = Table.Distinct(#"Expanded Dim_Album"),
+		    #"Removed Duplicates2" = Table.Distinct(#"Removed Duplicates1", {"Track", "Album Name", "Artist", "Release Date", "All Time Rank", "Track Score", "Spotify Streams", "Spotify Playlist Count", "Spotify Playlist Reach", "Spotify Popularity", "YouTube Views", "YouTube Likes", "TikTok Likes", "TikTok Views", "YouTube Playlist Reach", "Apple Music Playlist Count", "AirPlay Spins", "Deezer Playlist Count", "Deezer Playlist Reach", "Amazon Playlist Count", "Pandora Streams", "Shazam Counts", "Explicit Track", "artisi_id", "album_id"})
+		in
+		    #"Removed Duplicates2"
+	lineageTag: b037e29b-af83-4ca5-8294-ab4d7861b0ed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Bridge_Track_Artist =
+		let
+		    Source = dataset,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"track_id", "artists"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Removed Other Columns", {"artists"}, Dim_artist_Source, {"artists"}, "Dim_artist", JoinKind.LeftOuter),
+		    #"Expanded Dim_artist" = Table.ExpandTableColumn(#"Merged Queries", "Dim_artist", {"artisi_id"}, {"artisi_id"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Expanded Dim_artist",{"artists"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+		in
+		    #"Removed Duplicates"
+	lineageTag: cab62093-1cd9-421e-8284-bab69df81a5b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

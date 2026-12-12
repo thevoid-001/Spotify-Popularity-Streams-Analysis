@@ -1,0 +1,79 @@
+table Dim_Track
+	lineageTag: 72de41b3-3150-4c61-8026-82255ae56aac
+
+	column track_id
+		dataType: string
+		lineageTag: 0d0a916a-4d65-40f2-b313-5299d5de5e8a
+		summarizeBy: none
+		sourceColumn: track_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column track_name
+		dataType: string
+		lineageTag: 5c342b0d-50e9-46ea-8384-8a3f55d6e777
+		summarizeBy: none
+		sourceColumn: track_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column genre_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e7fe450-5717-4e67-a4ae-22aec4b83c00
+		summarizeBy: none
+		sourceColumn: genre_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column album_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a0bf278c-e542-4eba-aa32-882190aed7e8
+		summarizeBy: none
+		sourceColumn: album_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Artist Count' = CALCULATE(COUNTROWS(new_bridge))
+		formatString: 0
+		lineageTag: f16d18e1-f919-4afa-a29b-b20706901932
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Track Type' = IF(Dim_Track[Artist Count] > 1, "Featured", "Solo")
+		lineageTag: 3b38cf87-0f67-4dba-b551-3d3cf5b0267a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Top 100' =
+			
+			VAR r = CALCULATE(MIN(App_Data[All Time Rank]))
+			RETURN IF(NOT ISBLANK(r) && r <= 100, "Top 100", "Other")
+		lineageTag: ffc6b3aa-f583-4bc1-bfce-45c4d9e442a6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Artists List' = CONCATENATEX(RELATEDTABLE(new_bridge), RELATED(Dim_artist[artists]), "; ")
+		lineageTag: 6e136195-52c7-409f-a132-5bc5df93c21f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Track = m
+		mode: import
+		source =
+				let
+				    Source = Dim_Track_Source,
+				    #"Appended Query" = Table.Combine({Source, Merge_track}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Appended Query",{"Artist"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

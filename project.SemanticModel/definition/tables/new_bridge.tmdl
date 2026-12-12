@@ -1,0 +1,36 @@
+table new_bridge
+	lineageTag: 556d9210-78d8-4e2b-8ac5-2cee3e3e2e0c
+
+	column track_id
+		dataType: string
+		lineageTag: 20e53ab2-e8a8-43b1-8947-79e37a652060
+		summarizeBy: none
+		sourceColumn: track_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column artisi_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 03d7874b-b296-441b-8d07-537c3bbad005
+		summarizeBy: none
+		sourceColumn: artisi_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition new_bridge = m
+		mode: import
+		source =
+				let
+				    Source = Merge_track,
+				    #"Merged Queries" = Table.NestedJoin(Source, {"Artist"}, Dim_artist, {"artists"}, "Dim_artist", JoinKind.LeftOuter),
+				    #"Expanded Dim_artist" = Table.ExpandTableColumn(#"Merged Queries", "Dim_artist", {"artisi_id"}, {"artisi_id"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded Dim_artist",{"track_name", "Artist", "album_id"}),
+				    #"Appended Query" = Table.Combine({#"Removed Columns", Bridge_Track_Artist})
+				in
+				    #"Appended Query"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
