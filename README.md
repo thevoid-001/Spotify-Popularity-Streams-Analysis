@@ -64,8 +64,8 @@ Star schema with `Dim_Track` at the centre:
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/<your-username>/<your-repo>.git
-   cd <your-repo>
+   git clone https://github.com/thevoid-001/'Spotify Popularity & Streams Analysis'.git
+   cd 'Spotify Popularity & Streams Analysis'
    ```
 2. Get the data files (see [Data](#data)) and place them in the `data/` folder.
 3. Double-click `<ProjectName>.pbip` to open it in Power BI Desktop.
@@ -163,7 +163,3 @@ The complete list is in the written report and in the `Measures_` table of the s
 - No single audio feature drives popularity; mid-range values do best.
 - The top 10 artists hold about 19.7% of streams; collaborations do not increase streams per song.
 - Explicit songs are about 4 points more popular on average; top-100 songs average 51.2 popularity vs 33.2 for the rest.
-
-## Licence
-
-Add a licence (for example MIT) and check the licences of the source datasets before publishing.
